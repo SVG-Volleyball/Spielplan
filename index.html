@@ -3665,6 +3665,34 @@ table.termine tr.tageszeile td{
     }
    ],
    "notiz": ""
+  },
+  {
+   "id": "t-0121",
+   "teamId": "u14m",
+   "datum": "",
+   "beginn": "",
+   "ort": "",
+   "heim": false,
+   "spieltag": "Endrunde",
+   "wettbewerb": "Endrunde U14 männlich",
+   "spiele": [],
+   "schiri": [],
+   "notiz": "Für die Endrunde qualifiziert. Termin, Halle und Spielplan hat der Verband noch nicht veröffentlicht.",
+   "hand": true
+  },
+  {
+   "id": "t-0122",
+   "teamId": "u13w-2",
+   "datum": "",
+   "beginn": "",
+   "ort": "",
+   "heim": false,
+   "spieltag": "Endrunde",
+   "wettbewerb": "Endrunde U13 weiblich",
+   "spiele": [],
+   "schiri": [],
+   "notiz": "Für die Endrunde qualifiziert. Termin, Halle und Spielplan hat der Verband noch nicht veröffentlicht.",
+   "hand": true
   }
  ]
 }</script>
@@ -4119,7 +4147,10 @@ function ortLink(ort){
 
 function karteBauen(t){
   const m = team(t.teamId);
-  const liga = m ? m.liga : "";
+  // Eine Mannschaft kann in mehreren Wettbewerben antreten – etwa in der
+  // BereichsQuali und danach in der Endrunde. Steht am Termin ein eigener
+  // Wettbewerb, gilt dieser statt der Liga aus der Mannschaftsliste.
+  const liga = t.wettbewerb || (m ? m.liga : "");
   const offen = istOffen(t);
   const vergangen = !offen && t.datum < heuteISO();
   const karte = h("details",{id:"termin-"+t.id, class:"karte"
@@ -4194,7 +4225,7 @@ function tabelleBauen(termine){
         istOffen(t) ? "Termin steht noch nicht fest" : tagLang(t.datum))));
     }
     const m = team(t.teamId);
-    const liga = m ? m.liga : "";
+    const liga = t.wettbewerb || (m ? m.liga : "");   // siehe karteBauen
     const offen = istOffen(t);
     const vergangen = !offen && t.datum < heuteISO();
     koerper.append(h("tr",{id:"termin-"+t.id, class: (t.heim ? "zeile-heim":"") + (vergangen ? " ist-vergangen":"")},
@@ -4824,6 +4855,8 @@ function formularZeigen(t, modus){
     if(!neu.datum && !confirm("Ohne Datum erscheint der Termin als „Termin folgt“ am Ende der Liste.\n\nSo speichern?")) return;
     if(modus==="neu"){
       neu.id = "t-neu-" + Date.now();
+      // Von Hand angelegt: bleibt beim nächsten Einlesen eines Exports erhalten
+      neu.hand = true;
       zustand.termine.push(neu);
     }else{
       const i = zustand.termine.findIndex(x=>x.id===t.id);
